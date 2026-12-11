@@ -85,7 +85,7 @@ else
                     @foreach (var e in Model)
                     {
                         <tr>
-                            <td><code>@e.AssetTag</code></td>
+                            <td class="text-nowrap"><code>@e.AssetTag</code></td>
                             <td class="fw-semibold">@e.ItemName</td>
                             <td>@e.Brand</td>
                             <td><span class="badge bg-secondary">@e.Category?.Name</span></td>
