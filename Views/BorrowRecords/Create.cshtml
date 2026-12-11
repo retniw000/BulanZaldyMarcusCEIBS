@@ -1,0 +1,45 @@
+@model InventoryMvcApp.Models.BorrowRecord
+@{ ViewData["Title"] = "Borrow Equipment"; }
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white"><h4 class="mb-0">Borrow Equipment</h4></div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                    <div class="mb-3">
+                        <label asp-for="BorrowerId" class="form-label"></label>
+                        <select asp-for="BorrowerId" asp-items="ViewBag.BorrowerId" class="form-select">
+                            <option value="">-- Select Borrower --</option>
+                        </select>
+                        <span asp-validation-for="BorrowerId" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="EquipmentId" class="form-label"></label>
+                        <select asp-for="EquipmentId" asp-items="ViewBag.EquipmentId" class="form-select">
+                            <option value="">-- Select Equipment --</option>
+                        </select>
+                        <span asp-validation-for="EquipmentId" class="text-danger small"></span>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="Quantity" class="form-label"></label>
+                            <input asp-for="Quantity" class="form-control" type="number" min="1" max="500" />
+                            <span asp-validation-for="Quantity" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="BorrowDate" class="form-label"></label>
+                            <input asp-for="BorrowDate" class="form-control" />
+                            <span asp-validation-for="BorrowDate" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <p class="text-muted small">The quantity is deducted from available stock when you confirm.</p>
+                    <button type="submit" class="btn btn-success">Confirm Borrow</button>
+                    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

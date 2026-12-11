@@ -1,0 +1,21 @@
+@model InventoryMvcApp.Models.Equipment
+@{ ViewData["Title"] = "Add Equipment"; }
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white"><h4 class="mb-0">Add Equipment</h4></div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <partial name="_EquipmentForm" model="Model" />
+                    <p class="text-muted small mt-3 mb-0">Available stock starts equal to the total quantity.</p>
+                    <div class="mt-3">
+                        <button type="submit" class="btn btn-success">Save Equipment</button>
+                        <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

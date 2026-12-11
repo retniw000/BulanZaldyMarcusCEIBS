@@ -1,0 +1,125 @@
+@model IEnumerable<InventoryMvcApp.Models.Equipment>
+@{
+    ViewData["Title"] = "Equipment Inventory";
+    bool filtered = !string.IsNullOrWhiteSpace(ViewBag.CurrentSearch as string) || ViewBag.CurrentCategory != null;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Equipment Inventory</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Add Equipment</a>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 text-bg-primary"><div class="card-body">
+            <div class="small text-uppercase">Items Listed</div>
+            <div class="fs-3 fw-bold">@Model.Count()</div>
+        </div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 text-bg-success"><div class="card-body">
+            <div class="small text-uppercase">Units Available</div>
+            <div class="fs-3 fw-bold">@Model.Sum(e => e.AvailableStock)</div>
+        </div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 text-bg-warning"><div class="card-body">
+            <div class="small text-uppercase">Units Borrowed</div>
+            <div class="fs-3 fw-bold">@Model.Sum(e => e.TotalQuantity - e.AvailableStock)</div>
+        </div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 text-bg-danger"><div class="card-body">
+            <div class="small text-uppercase">Under Repair</div>
+            <div class="fs-3 fw-bold">@Model.Count(e => !e.IsOperational)</div>
+        </div></div>
+    </div>
+</div>
+
+<form asp-action="Index" method="get" class="card card-body shadow-sm mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label fw-semibold">Search Item Name or Asset Tag</label>
+            <input type="text" name="searchString" value="@ViewBag.CurrentSearch"
+                   class="form-control" placeholder="e.g., Oscilloscope, LAB-PC-001" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label fw-semibold">Filter by Category</label>
+            <select name="categoryId" asp-items="ViewBag.Categories" class="form-select">
+                <option value="">-- All Categories --</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary w-100">Search</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        @(filtered ? "No equipment matches your search." : "No equipment yet. Add a category first, then add equipment.")
+    </div>
+}
+else
+{
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Asset Tag</th>
+                            <th>Item Name</th>
+                            <th>Brand</th>
+                            <th>Category</th>
+                            <th class="text-end">Unit Cost</th>
+                            <th class="text-center">Stock</th>
+                            <th>Acquired</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var e in Model)
+                    {
+                        <tr>
+                            <td class="text-nowrap"><code>@e.AssetTag</code></td>
+                            <td class="fw-semibold">@e.ItemName</td>
+                            <td>@e.Brand</td>
+                            <td><span class="badge bg-secondary">@e.Category?.Name</span></td>
+                            <td class="text-end">&#8369;@e.UnitCost.ToString("N2")</td>
+                            <td class="text-center">
+                                <span class="badge @(e.AvailableStock == 0 ? "bg-danger" : e.AvailableStock < e.TotalQuantity ? "bg-warning text-dark" : "bg-success")">
+                                    @e.AvailableStock / @e.TotalQuantity
+                                </span>
+                            </td>
+                            <td>@e.DateAcquired.ToString("MMM d, yyyy")</td>
+                            <td>
+                                @if (!e.IsOperational)
+                                {
+                                    <span class="badge bg-danger">Under Repair</span>
+                                }
+                                else if (e.AvailableStock == 0)
+                                {
+                                    <span class="badge bg-warning text-dark">Out of Stock</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">Available</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Details" asp-route-id="@e.Id" class="btn btn-sm btn-outline-info">Details</a>
+                                <a asp-action="Edit" asp-route-id="@e.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                                <a asp-action="Delete" asp-route-id="@e.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
